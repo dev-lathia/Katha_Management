@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>શ્રીમદ્ ભાગવત કથા - સાળંગપુરધામ</title>
+    
+    <!-- PWA Primary Colors -->
+    <meta name="theme-color" content="#b54810" />
+    <meta name="color-scheme" content="light" />
+
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="/manifest.json?v=6" />
+
+    <!-- Early PWA Install Hook to prevent missing beforeinstallprompt event -->
+    <script>
+      window.deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        window.deferredPrompt = e;
+        window.dispatchEvent(new CustomEvent('pwa-prompt-ready'));
+      });
+      window.addEventListener('appinstalled', () => {
+        window.deferredPrompt = null;
+        console.log('Bhagwat Katha PWA successfully installed');
+      });
+    </script>
+
+    <!-- iOS Native App Emulation -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="શ્રીમદ્ ભાગવત" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=5" />
+
+    <!-- Android / Chrome Native App Support -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="શ્રીમદ્ ભાગવત" />
+
+    <!-- Favicon (Transparent for desktop browser tabs) -->
+    <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=6" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=6" />
+    <link rel="shortcut icon" href="/favicon.ico?v=6" />
+  </head>
+  <body class="bg-gray-50 text-gray-900 antialiased selection:bg-amber-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+
+    <!-- Register Service Worker for PWA Installation with Auto-Refresh on Update -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' })
+            .then((registration) => {
+              registration.update();
+              registration.onupdatefound = () => {
+                const installingWorker = registration.installing;
+                if (installingWorker) {
+                  installingWorker.onstatechange = () => {
+                    if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                      if ('caches' in window) {
+                        caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))));
+                      }
+                      window.location.reload();
+                    }
+                  };
+                }
+              };
+            })
+            .catch((err) => {
+              console.log('SW registration error:', err);
+            });
+        });
+      }
+    </script>
+  </body>
+</html>

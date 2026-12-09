@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Firebase cache & local artifacts
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Editor / AI / OS files
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
