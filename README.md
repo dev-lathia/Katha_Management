@@ -1,123 +1,154 @@
-# 🏠 Salangpurdham Room Manager
+# 🪔 Katha Management Portal (Salangpurdham)
 
-A mobile-first web app for managing room allocations during the family gathering at Salangpurdham. Real-time sync across all team members' devices.
+A mobile-first Progressive Web App (PWA) for end-to-end event hospitality management during **Shreemad Bhagwat Katha — Salangpurdham**. It combines **Room & Accommodation Management** with **Katha Guest (Mehman) Reception & Stage Tracking**, with real-time Firebase Firestore sync across all team devices.
 
-## 🚀 Quick Setup (5 minutes)
+---
 
-### Step 1: Create Firebase Project
+## ✨ Modules & Key Features
 
-1. Go to [Firebase Console](https://console.firebase.google.com/)
-2. Click **"Add project"** → Name it (e.g., "salangpur-rooms") → Create
-3. In the project dashboard, click the **Web icon** `</>` to add a web app
-4. Register the app (any nickname) → Copy the `firebaseConfig` object
+### 1. 🏠 Katha Rooms (Accommodation Management)
+- **Live Day-by-Day Dashboard:** View room occupancy, vacant/full/partial rooms, guest arrivals & departures, and unallocated guests for each event day.
+- **Room Directory & Bulk Add:** Add individual rooms or bulk-add room ranges with floor/block labels, bed capacities, and availability windows.
+- **Guest Management:** Track guest/family groups, member counts, member names, phone numbers, arrival/departure days & times, family tags, and check-out status (`confirmed`, `tentative`, `cancelled`, `checked_out`).
+- **Phone Contact Picker:** Pick guest or organizer names and 10-digit mobile numbers directly from the phone's address book on supported Android/Chromium mobile browsers (`navigator.contacts`).
+- **Smart Room Allocation & Split:** Intelligent room suggestions, multi-room family splits, extra floor mattress (`+1`) tracking, and conflict detection.
+- **Core Organizers (Host Families):** Manage reserved organizer rooms with confirmation prompts when accommodating close guests.
+- **1-Tap WhatsApp Room Slips:** Send formatted Gujarati room slips with stay dates, room details, meal timings, and coordinator contacts.
+- **Reports & Exports:** Daily headcounts, meal planning estimates, room utilization, and Excel/printable summaries.
 
-### Step 2: Paste Firebase Config
+### 2. 🙏 Katha Guests / Mehman (Reception & Stage Management)
+- **Rapid Listener Registration:** Register attending guests/families with city/village, reference, people count, tags, gift units, and Aarti participation.
+- **Seva & Gift Tracking:** Track prasad/gift completion, Haar (garland) status, Stage Announcement status, and Aarti completion with bulk actions.
+- **Stage Checklist View:** Dedicated view for stage/announcement coordinators.
+- **Excel Export:** Export filtered or complete Mehman lists to `.xlsx`.
 
-Open `src/utils/firebase.js` and replace the placeholder config:
+### 3. 🔐 Role-Based Access & PWA
+- **Three Access Roles:**
+  - **Admin:** Full access to both modules, organizer management, passwords, and settings.
+  - **Katha Rooms Team:** Access to Dashboard, Rooms, Guests, Allocation, and Event/Organizers info.
+  - **Katha Guests (Mehman) Team:** Access to Mehman Feed, Stage Checklist, and Mehman settings.
+- **Offline-Resilient PWA:** Installable on Android/iOS/Desktop with Service Worker caching (`public/sw.js`) and `localStorage` fallback.
 
-```js
-const firebaseConfig = {
-  apiKey: "your-actual-api-key",
-  authDomain: "your-project.firebaseapp.com",
-  projectId: "your-project-id",
-  storageBucket: "your-project.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "your-app-id",
-}
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend:** React 18, Vite 5, Tailwind CSS 3, Lucide Icons
+- **Backend / Database:** Firebase Firestore (real-time listeners + batch writes)
+- **Hosting:** Firebase Hosting (multi-site: `katharooms` & `bhagwatkatha`)
+- **Utilities:** `xlsx` (Excel import/export), Web Contact Picker API, Web Share API
+
+---
+
+## 📁 Project Structure
+
+```text
+├── backup/                        # Full archived data backup (Excel, Markdown, JSON)
+├── public/                        # PWA icons, manifest.json, sw.js, version.json
+├── scripts/                       # One-off Firestore utility/seed scripts
+├── src/
+│   ├── components/
+│   │   ├── allocation/            # Smart room allocation & slot views
+│   │   ├── common/                # Shared UI components (Modal, Toast, DaySelector, etc.)
+│   │   ├── dashboard/             # Dashboard stats, room grid, arrivals/departures
+│   │   ├── guests/                # Guest list, detail, add/edit, allocate modals
+│   │   ├── layout/                # TopBar, BottomNav, LoginScreen, Layout
+│   │   ├── mehman/                # Mehman registration, cards, stage checklist, export
+│   │   ├── rooms/                 # Room directory, bulk add, room detail
+│   │   └── settings/              # Event config, organizers, reports, security
+│   ├── context/                   # AppContext provider
+│   ├── hooks/                     # Custom hooks (useAuth, useRooms, useGuests, useAllocations, useOrganizers, useMehman, useEventConfig)
+│   └── utils/                     # Firebase, allocation engine, WhatsApp slip, helpers, contact picker
+├── .firebaserc                    # Firebase project alias
+├── firebase.json                  # Firebase Hosting & cache header rules
+├── firestore.rules                # Firestore security rules
+└── package.json
 ```
 
-### Step 3: Enable Firestore
+---
 
-1. In Firebase Console → **Build → Firestore Database**
-2. Click **"Create database"**
-3. Select **"Start in test mode"** (or production mode with rules below)
-4. Choose a region close to you (e.g., `asia-south1` for India)
+## 🚀 How to Connect & Run Locally
 
-### Step 4: Create Firestore Indexes
+### Prerequisites
+- **Node.js** (v18 or newer recommended)
+- **npm** (comes with Node.js)
+- A **Firebase** project (for live sync & hosting)
 
-Go to **Firestore → Indexes** and create these composite indexes:
-- Collection: `rooms` → Fields: `number` (Ascending)
-- Collection: `guests` → Fields: `createdAt` (Descending)
-- Collection: `allocations` → Fields: `createdAt` (Descending)
-
-> Or just run the app — Firebase will show clickable links in the console to create any missing indexes automatically!
-
-### Step 5: Deploy
-
+### 1. Install Dependencies
 ```bash
-# Install Firebase CLI (one-time)
-npm install -g firebase-tools
-
-# Login to Firebase
-firebase login
-
-# Update .firebaserc with your project ID
-# Then deploy:
-npm run build
-firebase deploy
-```
-
-Your app is now live at: `https://your-project-id.web.app` 🎉
-
-## 💻 Development
-
-```bash
-# Install dependencies
 npm install
+```
 
-# Start dev server
+### 2. Start Local Development Server
+```bash
 npm run dev
-
-# Build for production
-npm run build
 ```
+The app will open in development mode (usually `http://localhost:5173`).
 
-## 🔑 Default Login
+### 3. Connect Your Own Firebase Project (If Setting Up Fresh)
+1. Go to [Firebase Console](https://console.firebase.google.com/) and create a project.
+2. Add a **Web App** (`</>`) and copy your `firebaseConfig`.
+3. Update `firebaseConfig` in `src/utils/firebase.js`:
+   ```js
+   const firebaseConfig = {
+     apiKey: "YOUR_API_KEY",
+     authDomain: "YOUR_PROJECT.firebaseapp.com",
+     projectId: "YOUR_PROJECT_ID",
+     storageBucket: "YOUR_PROJECT.firebasestorage.app",
+     messagingSenderId: "YOUR_SENDER_ID",
+     appId: "YOUR_APP_ID",
+   }
+   ```
+4. Enable **Firestore Database** in Firebase Console (choose a nearby region such as `asia-south1`).
+5. Deploy or paste `firestore.rules` in **Firestore → Rules**.
+6. Update `.firebaserc` with your Firebase Project ID:
+   ```json
+   {
+     "projects": {
+       "default": "your-firebase-project-id"
+     }
+   }
+   ```
+7. Update `firebase.json` if you use a single default hosting site instead of multi-site (`bhagwatkatha` / `katharooms`).
 
-- **Password:** `salangpur2026`
-- Change it from Settings → Change Password after first login
+### 4. Firestore Collections Used
+- `config/event` — Event name, venue, start date, total days, meal timings, passwords, WhatsApp slip template.
+- `rooms` — Room number, capacity, floor, notes, active status.
+- `guests` — Guest family details, member count/names, stay days, status.
+- `allocations` — Links `guestId` to `roomId` with day range, member count, split label, and extra beds.
+- `organizers` — Core organizer families, roles, reserved room numbers, and status.
+- `mehman` — Katha listener/guest entries, gift/haar/announcement/aarti flags.
 
-## 📱 Features
+---
 
-- **Dashboard** — Day-by-day overview with occupancy stats
-- **Room Management** — Add/edit rooms, bulk add, capacity tracking
-- **Guest Management** — Guest groups with contact info, family tags, stay dates
-- **Smart Allocation** — Assign guests to rooms with capacity optimization
-- **Real-time Sync** — All changes sync instantly across all devices
-- **Reports** — Head counts, meal planning, room utilization charts
-- **Quick Share** — Copy guest lists and room summaries for WhatsApp
+## 📦 Build & Deploy to Firebase Hosting
 
-## 🔒 Firestore Security Rules (Optional)
+1. *(Recommended when releasing UI updates)* Bump the cache version in `public/sw.js` (e.g., `katharooms-v21` → `katharooms-v22`).
+2. Build the production bundle:
+   ```bash
+   npm run build
+   ```
+3. Login to Firebase (first time only):
+   ```bash
+   npx firebase login
+   ```
+4. Deploy hosting:
+   ```bash
+   npx firebase deploy --only hosting
+   ```
 
-For production, add these rules in Firebase Console → Firestore → Rules:
+---
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}
-```
+## 🔑 Access & Passwords
 
-> Since this is a private family app with password protection, open rules are fine. For stricter security, you can add Firebase Auth later.
+- **Admin Master Password:** Configured in `src/hooks/useAuth.js` (grants full access to all modules and Settings).
+- **Rooms Team / Mehman Team Passwords:** Stored dynamically in Firestore (`config/event`) and editable anytime from **More → Security** when logged in as Admin (defaults: `Rooms` and `Mehman`).
 
-## 📂 Project Structure
+---
 
-```
-src/
-├── components/
-│   ├── allocation/    # Room allocation view & smart suggestions
-│   ├── common/        # Reusable UI components (Modal, Toast, etc.)
-│   ├── dashboard/     # Dashboard with stats & room grid
-│   ├── guests/        # Guest management
-│   ├── layout/        # App layout, navigation, login
-│   ├── rooms/         # Room management
-│   └── settings/      # Settings, reports, data management
-├── hooks/             # Custom React hooks for Firebase
-├── utils/             # Firebase config, helpers, allocation engine
-├── App.jsx            # Root component with context providers
-└── main.jsx           # Entry point
-```
+## 💾 Data Backup (`backup/`)
+
+The `backup/` folder contains a full post-event snapshot (all rooms cleared, all guests & organizers checked out on Day 7):
+- `backup/Salangpur_Katha_Full_Data_Backup.xlsx` — Multi-sheet Excel workbook
+- `backup/FULL_DATA_BACKUP.md` — Human-readable Markdown tables
+- `backup/firestore_raw_backup.json` — Complete JSON export of all Firestore collections
